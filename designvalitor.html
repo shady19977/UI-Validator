@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Consistency Auditor Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0d10;
+  --surface: #13151a;
+  --surface2: #1a1d25;
+  --surface3: #21252f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --accent: #4f8ef7;
+  --accent2: #7c5cfc;
+  --good: #22c985;
+  --warn: #f5a623;
+  --bad: #f74f6a;
+  --info: #38bdf8;
+  --text: #e8eaf0;
+  --text2: #8a90a0;
+  --text3: #545a6a;
+  --mono: 'DM Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+  --radius: 14px;
+  --rsm: 8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);font-family:var(--body);color:var(--text);min-height:100vh}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── Shell ── */
+.shell{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Header ── */
+.hdr{padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.hdr-title{font-family:var(--display);font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
+.hdr-sub{font-size:.72rem;color:var(--text2);font-weight:300;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.badge{font-size:.65rem;font-weight:500;padding:3px 9px;border-radius:20px;border:1px solid;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.badge-ready{color:var(--good);border-color:rgba(34,201,133,.3);background:rgba(34,201,133,.08)}
+.badge-loading{color:var(--warn);border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.08);animation:pulse 1.4s ease infinite}
+.badge-error{color:var(--bad);border-color:rgba(247,79,106,.3);background:rgba(247,79,106,.08)}
+
+/* ── Tabs ── */
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;gap:0;flex-shrink:0}
+.tab{font-size:.78rem;font-weight:500;padding:11px 18px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:7px;font-family:var(--body)}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-count{font-size:.6rem;font-family:var(--mono);background:var(--surface3);border:1px solid var(--border2);padding:1px 6px;border-radius:10px;color:var(--text3)}
+.tab.active .tab-count{background:rgba(79,142,247,.15);border-color:rgba(79,142,247,.3);color:var(--accent)}
+
+/* ── Panel sections ── */
+.section{display:none;flex:1;flex-direction:column;min-height:0}
+.section.active{display:flex}
+
+/* ── Controls ── */
+.controls{padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;flex-shrink:0}
+.igroup{display:flex;flex-direction:column;gap:6px}
+.ilabel{font-family:var(--mono);font-size:.65rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.ilabel::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ref-lbl::before{background:var(--accent)}
+.cmp-lbl::before{background:var(--accent2)}
+.irow{display:flex;gap:7px}
+input[type=text]{flex:1;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:.8rem;padding:9px 12px;border-radius:var(--rsm);transition:border-color .2s;min-width:0}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+input[type=text]::placeholder{color:var(--text3)}
+.btn{font-family:var(--body);font-size:.8rem;font-weight:500;padding:9px 16px;border-radius:var(--rsm);border:none;cursor:pointer;transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#6ba0f9}
+.btn-secondary{background:var(--accent2);color:#fff}.btn-secondary:hover{background:#9070ff}
+.btn-ghost{background:var(--surface3);color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}.btn-outline:hover{background:var(--surface3);color:var(--text)}
+.btn-warn{background:rgba(245,166,35,.15);color:var(--warn);border:1px solid rgba(245,166,35,.3)}.btn-warn:hover{background:rgba(245,166,35,.25)}
+.ctrls-right{display:flex;gap:7px;align-items:flex-end}
+
+/* ── Notice bar ── */
+.notice{padding:8px 28px;font-size:.73rem;color:var(--text2);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);background:rgba(79,142,247,.05);flex-shrink:0}
+.notice strong{color:var(--accent)}
+.notice svg{flex-shrink:0;color:var(--accent)}
+
+/* ── Two-panel layout ── */
+.panels{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0;border-bottom:1px solid var(--border)}
+.panel{display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.panel:last-child{border-right:none}
+.phead{padding:11px 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.phead-left{display:flex;align-items:center;gap:8px}
+.pdot{width:7px;height:7px;border-radius:50%}
+.ptitle{font-family:var(--display);font-size:.84rem;font-weight:600;letter-spacing:-.01em}
+.purl{font-family:var(--mono);font-size:.63rem;color:var(--text3);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstatus{font-family:var(--mono);font-size:.63rem;padding:2px 8px;border-radius:10px;border:1px solid}
+
+/* ── Preview area ── */
+.preview-wrap{flex:1;background:#fff;position:relative;min-height:280px;overflow:hidden}
+iframe{width:100%;height:100%;border:none;display:block;background:#fff}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:10}
+.overlay-bg-dark{background:var(--bg)}
+.overlay-bg-light{background:#fff}
+.spinner{width:28px;height:28px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+.spinner-purple{border-top-color:var(--accent2)}
+.overlay-title{font-size:.85rem;font-weight:500;color:var(--text)}
+.overlay-sub{font-size:.73rem;color:var(--text2);max-width:260px;line-height:1.5;font-weight:300}
+.overlay-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.overlay-icon-warn{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2)}
+.overlay-icon-err{background:rgba(247,79,106,.1);border:1px solid rgba(247,79,106,.2)}
+.overlay-icon-info{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2)}
+.spa-notice{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.25);border-radius:var(--rsm);padding:6px 12px;font-size:.68rem;color:var(--warn);font-family:var(--mono);white-space:nowrap;z-index:20}
+
+/* ── Metrics panel ── */
+.metrics{background:var(--surface);border-top:1px solid var(--border);padding:14px 20px;display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mkey{font-size:.72rem;color:var(--text2);font-weight:300;display:flex;align-items:center;gap:5px}
+.micon{font-size:10px;width:14px;text-align:center}
+.mval{font-family:var(--mono);font-size:.72rem;color:var(--text);background:var(--surface3);padding:2px 9px;border-radius:20px;border:1px solid var(--border);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.mval.good{color:var(--good);border-color:rgba(34,201,133,.25);background:rgba(34,201,133,.06)}
+.mval.bad{color:var(--bad);border-color:rgba(247,79,106,.25);background:rgba(247,79,106,.06)}
+.mval.neutral{color:var(--text2)}
+
+/* ── Font section inside metrics ── */
+.font-block{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;margin-top:4px}
+.font-block-title{font-size:.63rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.font-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:.7rem}
+.font-row:last-child{border-bottom:none}
+.font-key{color:var(--text2);font-weight:300}
+.font-val{font-family:var(--mono);color:var(--text);font-size:.68rem;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── Verdict bar ── */
+.verdict{background:var(--surface);border-top:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex-shrink:0}
+.verdict-label{font-family:var(--display);font-size:.78rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.verdict-score{font-family:var(--mono);font-size:.84rem;font-weight:500}
+.score-perfect{color:var(--good)}.score-partial{color:var(--warn)}.score-fail{color:var(--bad)}
+.verdict-chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:.65rem;padding:2px 9px;border-radius:20px;border:1px solid}
+.chip-match{color:var(--good);border-color:rgba(34,201,133,.3);background:rgba(34,201,133,.07)}
+.chip-diff{color:var(--bad);border-color:rgba(247,79,106,.3);background:rgba(247,79,106,.07)}
+.chip-na{color:var(--text3);border-color:var(--border);background:transparent}
+.verdict-details{font-size:.72rem;color:var(--text2);margin-left:auto;max-width:400px;text-align:right;line-height:1.5}
+
+/* ── Status bar ── */
+.statusbar{padding:6px 28px;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:18px;flex-shrink:0}
+.sitem{font-size:.68rem;color:var(--text3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--text3)}
+.sdot.ok{background:var(--good)}.sdot.err{background:var(--bad)}.sdot.loading{background:var(--warn);animation:pulse 1s ease infinite}
+
+/* ── Figma section ── */
+.figma-section{flex:1;display:flex;flex-direction:column;padding:28px;gap:20px;overflow-y:auto}
+.figma-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-title{font-family:var(--display);font-size:.9rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card-sub{font-size:.74rem;color:var(--text2);font-weight:300;margin-bottom:16px;line-height:1.5}
+.card-title svg{width:16px;height:16px;flex-shrink:0}
+.form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.form-label{font-size:.68rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.figma-results{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px;margin-top:12px;font-size:.73rem;color:var(--text2);line-height:1.6;display:none}
+.figma-results.show{display:block}
+.figma-token{display:inline-block;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:1px 7px;font-family:var(--mono);font-size:.68rem;margin:2px}
+.match-table{width:100%;border-collapse:collapse;margin-top:8px}
+.match-table th{text-align:left;font-size:.65rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--border)}
+.match-table td{padding:6px 8px;font-size:.72rem;border-bottom:1px solid var(--border);vertical-align:top}
+.match-table tr:last-child td{border-bottom:none}
+.match-pass{color:var(--good)}.match-fail{color:var(--bad)}.match-na{color:var(--text3)}
+.color-swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border2);vertical-align:middle;margin-right:4px}
+.progress-bar{height:4px;background:var(--surface3);border-radius:2px;margin:12px 0;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .4s ease;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+/* ── Full audit section ── */
+.audit-section{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.audit-controls{padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
+.audit-results{flex:1;overflow-y:auto;padding:20px 28px}
+.audit-group{margin-bottom:20px;animation:fadeIn .25s ease}
+.audit-group-title{font-family:var(--display);font-size:.84rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.audit-group-title .acount{font-size:.65rem;font-family:var(--mono);background:var(--surface3);border:1px solid var(--border);padding:1px 7px;border-radius:10px;color:var(--text3)}
+.audit-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:12px 16px;margin-bottom:6px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;font-size:.74rem}
+.audit-item:hover{border-color:var(--border2)}
+.audit-metric{color:var(--text2);font-weight:300}
+.audit-values{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:.7rem}
+.audit-ref{color:var(--accent)}.audit-cmp{color:var(--accent2)}
+.audit-arrow{color:var(--text3);font-size:.8rem}
+.audit-status{font-size:.65rem;font-family:var(--mono);padding:2px 8px;border-radius:10px;border:1px solid;text-align:center;white-space:nowrap}
+.audit-pass{color:var(--good);border-color:rgba(34,201,133,.3);background:rgba(34,201,133,.07)}
+.audit-fail{color:var(--bad);border-color:rgba(247,79,106,.3);background:rgba(247,79,106,.07)}
+.audit-skip{color:var(--text3);border-color:var(--border);background:transparent}
+.audit-empty{text-align:center;padding:40px;color:var(--text3);font-size:.82rem}
+.audit-summary{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.audit-score-big{font-family:var(--display);font-size:2rem;font-weight:800;line-height:1}
+.audit-score-label{font-size:.72rem;color:var(--text2);font-weight:300}
+.audit-stats{display:flex;gap:16px;margin-left:auto}
+.astat{text-align:center}
+.astat-num{font-family:var(--mono);font-size:1.1rem;font-weight:500}
+.astat-lbl{font-size:.63rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .controls{grid-template-columns:1fr}
+  .panels{grid-template-columns:1fr}
+  .panel{border-right:none;border-bottom:1px solid var(--border)}
+  .figma-grid{grid-template-columns:1fr}
+  .audit-item{grid-template-columns:1fr auto}
+  .audit-values{display:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><line x1="13" y1="17" x2="21" y2="17"/><line x1="17" y1="13" x2="17" y2="21"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title">UI Consistency Auditor Pro</div>
+      <div class="hdr-sub">CSS metrics · Font detection · Figma comparison · Full QA audit</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span id="globalBadge" class="badge badge-ready">Ready</span>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('compare')" id="tab-compare">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="18"/><rect x="14" y="3" width="7" height="18"/></svg>
+    Side-by-Side
+    <span class="tab-count" id="tc-compare">—</span>
+  </div>
+  <div class="tab" onclick="switchTab('audit')" id="tab-audit">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Full QA Audit
+    <span class="tab-count" id="tc-audit">—</span>
+  </div>
+  <div class="tab" onclick="switchTab('figma')" id="tab-figma">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/></svg>
+    Figma Match
+    <span class="tab-count" id="tc-figma">—</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ COMPARE TAB ════════════════════════════════════ -->
+<div class="section active" id="sec-compare">
+
+  <div class="controls">
+    <div class="igroup">
+      <label class="ilabel ref-lbl">Reference page</label>
+      <div class="irow">
+        <input type="text" id="refUrl" placeholder="https://example.com" spellcheck="false" autocomplete="off">
+        <button class="btn btn-primary" onclick="loadPage('ref')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="5 12 19 12"/><polyline points="14 7 19 12 14 17"/></svg>Load
+        </button>
+      </div>
+    </div>
+    <div class="igroup">
+      <label class="ilabel cmp-lbl">Comparison page</label>
+      <div class="irow">
+        <input type="text" id="compUrl" placeholder="https://example.com" spellcheck="false" autocomplete="off">
+        <button class="btn btn-secondary" onclick="loadPage('comp')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="5 12 19 12"/><polyline points="14 7 19 12 14 17"/></svg>Load &amp; Compare
+        </button>
+      </div>
+    </div>
+    <div class="ctrls-right">
+      <button class="btn btn-ghost" onclick="loadDemo()">Demo</button>
+      <button class="btn btn-outline" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor"/></svg>
+    Using <strong>3 CORS proxies</strong> with fallback. Metrics extracted from HTML+CSS. SPAs (React/Angular/Vue) show a skeleton preview — CSS metrics still extracted from source.
+  </div>
+
+  <div style="display:flex;flex:1;flex-direction:column;min-height:0">
+    <div class="panels">
+
+      <!-- Reference panel -->
+      <div class="panel">
+        <div class="phead">
+          <div class="phead-left">
+            <div class="pdot" style="background:var(--accent)"></div>
+            <span class="ptitle">Reference</span>
+          </div>
+          <span class="purl" id="refPanelUrl">No page loaded</span>
+        </div>
+        <div class="preview-wrap" id="refPreviewWrap">
+          <div class="overlay overlay-bg-dark" id="refPlaceholder">
+            <div class="overlay-icon overlay-icon-info">📄</div>
+            <div class="overlay-title">No reference page</div>
+            <div class="overlay-sub">Enter a URL above and click Load</div>
+          </div>
+          <iframe id="refFrame" style="display:none" sandbox="allow-same-origin allow-forms allow-popups"></iframe>
+          <div class="overlay overlay-bg-dark" id="refLoading" style="display:none">
+            <div class="spinner"></div>
+            <div class="overlay-title" id="refLoadingText">Fetching HTML...</div>
+            <div class="overlay-sub" id="refLoadingSub">Trying proxy servers...</div>
+          </div>
+          <div class="overlay overlay-bg-dark" id="refError" style="display:none">
+            <div class="overlay-icon overlay-icon-err">✕</div>
+            <div class="overlay-title" id="refErrorTitle">Failed to fetch</div>
+            <div class="overlay-sub" id="refErrorDesc">An error occurred.</div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="mrow"><span class="mkey"><span class="micon">⟷</span>Container width</span><span class="mval neutral" id="refWidth">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">↔</span>Body margin (L/R)</span><span class="mval neutral" id="refMargin">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">↕</span>Vertical spacing</span><span class="mval neutral" id="refSpacing">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">▤</span>Max-width</span><span class="mval neutral" id="refMaxWidth">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">□</span>Body padding</span><span class="mval neutral" id="refPadding">—</span></div>
+          <div class="font-block" id="refFonts" style="display:none">
+            <div class="font-block-title">🔤 Detected Fonts</div>
+            <div id="refFontRows"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison panel -->
+      <div class="panel">
+        <div class="phead">
+          <div class="phead-left">
+            <div class="pdot" style="background:var(--accent2)"></div>
+            <span class="ptitle">Comparison</span>
+          </div>
+          <span class="purl" id="compPanelUrl">No page loaded</span>
+        </div>
+        <div class="preview-wrap" id="compPreviewWrap">
+          <div class="overlay overlay-bg-dark" id="compPlaceholder">
+            <div class="overlay-icon overlay-icon-info">🔍</div>
+            <div class="overlay-title">No comparison page</div>
+            <div class="overlay-sub">Enter a URL above and click Load &amp; Compare</div>
+          </div>
+          <iframe id="compFrame" style="display:none" sandbox="allow-same-origin allow-forms allow-popups"></iframe>
+          <div class="overlay overlay-bg-dark" id="compLoading" style="display:none">
+            <div class="spinner spinner-purple"></div>
+            <div class="overlay-title" id="compLoadingText">Fetching HTML...</div>
+            <div class="overlay-sub" id="compLoadingSub">Trying proxy servers...</div>
+          </div>
+          <div class="overlay overlay-bg-dark" id="compError" style="display:none">
+            <div class="overlay-icon overlay-icon-err">✕</div>
+            <div class="overlay-title" id="compErrorTitle">Failed to fetch</div>
+            <div class="overlay-sub" id="compErrorDesc">An error occurred.</div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="mrow"><span class="mkey"><span class="micon">⟷</span>Container width</span><span class="mval neutral" id="compWidth">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">↔</span>Body margin (L/R)</span><span class="mval neutral" id="compMargin">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">↕</span>Vertical spacing</span><span class="mval neutral" id="compSpacing">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">▤</span>Max-width</span><span class="mval neutral" id="compMaxWidth">—</span></div>
+          <div class="mrow"><span class="mkey"><span class="micon">□</span>Body padding</span><span class="mval neutral" id="compPadding">—</span></div>
+          <div class="font-block" id="compFonts" style="display:none">
+            <div class="font-block-title">🔤 Detected Fonts</div>
+            <div id="compFontRows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict">
+      <span class="verdict-label">Verdict</span>
+      <span class="verdict-score" id="verdictScore">Load both pages to compare</span>
+      <div class="verdict-chips" id="verdictChips"></div>
+      <span class="verdict-details" id="verdictDetails"></span>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="statusbar">
+    <div class="sitem"><div class="sdot" id="refStatusDot"></div><span id="refStatusText">Reference: idle</span></div>
+    <div class="sitem"><div class="sdot" id="compStatusDot"></div><span id="compStatusText">Comparison: idle</span></div>
+    <div class="sitem" style="margin-left:auto"><span style="color:var(--text3)" id="proxyStatus">Proxy: Ready</span></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ FULL QA AUDIT TAB ════════════════════════════════════ -->
+<div class="section" id="sec-audit">
+  <div class="audit-controls">
+    <span style="font-size:.78rem;color:var(--text2)">Run a comprehensive QA check across all CSS properties between the two loaded pages.</span>
+    <button class="btn btn-primary" onclick="runFullAudit()" style="margin-left:auto">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Run Full Audit
+    </button>
+    <button class="btn btn-outline" onclick="exportAudit()">Export CSV</button>
+  </div>
+  <div class="audit-results" id="auditResults">
+    <div class="audit-empty">Load both pages in the Side-by-Side tab first, then run Full Audit.</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ FIGMA TAB ════════════════════════════════════ -->
+<div class="section" id="sec-figma">
+  <div class="figma-section">
+    <div class="figma-grid">
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/></svg>
+          Figma Design Import
+        </div>
+        <div class="card-sub">Connect a Figma file to extract design tokens (colors, fonts, spacing, component sizes) and compare against your live URL.</div>
+
+        <div class="form-row">
+          <label class="form-label">Figma File URL or File ID</label>
+          <input type="text" id="figmaUrl" placeholder="https://www.figma.com/file/ABC123/..." style="width:100%">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Figma Personal Access Token</label>
+          <input type="text" id="figmaToken" placeholder="figd_..." style="width:100%">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Frame / Page name to inspect (optional)</label>
+          <input type="text" id="figmaFrame" placeholder="e.g. Login Page, Dashboard" style="width:100%">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-primary" onclick="loadFigma()" style="flex:1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Extract Design Tokens
+          </button>
+          <button class="btn btn-outline" onclick="loadFigmaDemo()">Load Demo</button>
+        </div>
+        <div class="figma-results" id="figmaTokensPanel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Figma vs Live Comparison
+        </div>
+        <div class="card-sub">Match Figma design tokens against the CSS extracted from your reference URL. Shows pixel-accurate diff for spacing, colors, typography, and layout.</div>
+
+        <div id="figmaMatchPanel">
+          <div style="text-align:center;padding:30px;color:var(--text3);font-size:.78rem">
+            Extract Figma tokens and load a reference page to run comparison.
+          </div>
+        </div>
+
+        <div class="progress-bar" id="figmaProgressBar" style="display:none">
+          <div class="progress-fill" id="figmaProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          How Figma Integration Works
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:4px">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px">
+            <div style="font-size:.65rem;font-family:var(--mono);color:var(--accent);margin-bottom:6px">STEP 1</div>
+            <div style="font-size:.78rem;font-weight:500;margin-bottom:4px">Get Figma Token</div>
+            <div style="font-size:.7rem;color:var(--text2);font-weight:300">In Figma → Account Settings → Personal Access Tokens → Generate new token</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px">
+            <div style="font-size:.65rem;font-family:var(--mono);color:var(--accent);margin-bottom:6px">STEP 2</div>
+            <div style="font-size:.78rem;font-weight:500;margin-bottom:4px">Paste File URL</div>
+            <div style="font-size:.7rem;color:var(--text2);font-weight:300">Copy the Figma file link from your browser — it contains the file ID automatically</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px">
+            <div style="font-size:.65rem;font-family:var(--mono);color:var(--accent);margin-bottom:6px">STEP 3</div>
+            <div style="font-size:.78rem;font-weight:500;margin-bottom:4px">Extract Tokens</div>
+            <div style="font-size:.7rem;color:var(--text2);font-weight:300">Tool calls Figma REST API and extracts all colors, fonts, spacing, radii, and sizes</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px">
+            <div style="font-size:.65rem;font-family:var(--mono);color:var(--accent);margin-bottom:6px">STEP 4</div>
+            <div style="font-size:.78rem;font-weight:500;margin-bottom:4px">Auto Match</div>
+            <div style="font-size:.7rem;color:var(--text2);font-weight:300">Design tokens are compared against live CSS — mismatches highlighted with pixel diff</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .shell -->
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════
+var state = {
+  ref:  { metrics: null, fonts: null, colors: null, url: null, html: null },
+  comp: { metrics: null, fonts: null, colors: null, url: null, html: null },
+  figma: { tokens: null, fileId: null }
+};
+
+// ════════════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════════════════════════
+function switchTab(name) {
+  ['compare','audit','figma'].forEach(function(t) {
+    document.getElementById('sec-'+t).classList.toggle('active', t===name);
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════
+// PROXY FETCH — 3 proxies with timeout fallback
+// ════════════════════════════════════════════════════════════════════
+var PROXIES = [
+  { name:'corsproxy.io', build:function(u){return 'https://corsproxy.io/?'+encodeURIComponent(u);}, parse:'text' },
+  { name:'CodeTabs',     build:function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u);}, parse:'text' },
+  { name:'AllOrigins',   build:function(u){return 'https://api.allorigins.win/get?url='+encodeURIComponent(u)+'&t='+Date.now();}, parse:'json' },
+];
+
+async function proxyFetch(url, ms) {
+  ms = ms || 12000;
+  for (var i=0; i<PROXIES.length; i++) {
+    try {
+      var p = PROXIES[i];
+      var ctrl = new AbortController();
+      var tid = setTimeout(function(){ ctrl.abort(); }, ms);
+      var res = await fetch(p.build(url), {cache:'no-store', signal:ctrl.signal});
+      clearTimeout(tid);
+      if (!res.ok) continue;
+      var text = p.parse==='json' ? ((await res.json().catch(function(){return {};})).contents||'') : await res.text();
+      if (text && text.length > 300) {
+        document.getElementById('proxyStatus').textContent = 'Proxy: '+p.name;
+        return text;
+      }
+    } catch(e) {}
+  }
+  return null;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DETECT SPA — checks if page needs JS to render
+// ════════════════════════════════════════════════════════════════════
+function isSPA(html) {
+  // Minimal visible text in body suggests JS rendering
+  var bodyText = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g,' ').trim();
+  var hasReactRoot = /<div[^>]+id=["']?(root|app|__next|__nuxt)["']?/i.test(html);
+  var hasAngular = /ng-version|ng-app|_nghost|_ngcontent/i.test(html);
+  var hasNoBody = bodyText.length < 800;
+  return (hasReactRoot || hasAngular) && hasNoBody;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FONT DETECTION
+// ════════════════════════════════════════════════════════════════════
+function detectFonts(html, allCSS) {
+  var fonts = {
+    families: [],
+    bodyFont: '—',
+    headingFont: '—',
+    baseFontSize: '—',
+    lineHeight: '—',
+    fontWeights: []
+  };
+
+  // 1. Google Fonts from <link>
+  var gfRe = /fonts\.googleapis\.com\/css[^"']+family=([^&"']+)/gi;
+  var m;
+  while ((m = gfRe.exec(html)) !== null) {
+    var fams = decodeURIComponent(m[1]).split('|');
+    fams.forEach(function(f) {
+      var name = f.split(':')[0].replace(/\+/g,' ').trim();
+      if (name && fonts.families.indexOf(name) === -1) fonts.families.push(name);
+    });
+  }
+
+  // 2. @font-face family names
+  var ffRe = /@font-face\s*\{[^}]*font-family\s*:\s*["']?([^"';}\n]+)/gi;
+  while ((m = ffRe.exec(allCSS)) !== null) {
+    var name2 = m[1].trim().replace(/["']/g,'');
+    if (name2 && fonts.families.indexOf(name2) === -1) fonts.families.push(name2);
+  }
+
+  // 3. font-family declarations on body/html
+  var bodyRules = extractRulesFor(['body','html'], allCSS);
+  if (bodyRules['font-family']) {
+    fonts.bodyFont = bodyRules['font-family'].split(',')[0].replace(/["']/g,'').trim();
+    if (fonts.bodyFont && fonts.families.indexOf(fonts.bodyFont) === -1) fonts.families.push(fonts.bodyFont);
+  }
+  if (bodyRules['font-size']) fonts.baseFontSize = bodyRules['font-size'];
+  if (bodyRules['line-height']) fonts.lineHeight = bodyRules['line-height'];
+
+  // 4. Heading font
+  var h1Rules = extractRulesFor(['h1','h2'], allCSS);
+  if (h1Rules['font-family']) {
+    fonts.headingFont = h1Rules['font-family'].split(',')[0].replace(/["']/g,'').trim();
+    if (fonts.headingFont && fonts.families.indexOf(fonts.headingFont) === -1) fonts.families.push(fonts.headingFont);
+  } else if (fonts.bodyFont !== '—') {
+    fonts.headingFont = fonts.bodyFont + ' (inherited)';
+  }
+
+  // 5. All font-weight values used
+  var fwRe = /font-weight\s*:\s*([\d\w]+)/gi;
+  while ((m = fwRe.exec(allCSS)) !== null) {
+    var fw = m[1].trim();
+    if (fonts.fontWeights.indexOf(fw) === -1) fonts.fontWeights.push(fw);
+  }
+
+  // 6. Font-family scan across all CSS rules
+  var familyRe = /font-family\s*:\s*([^;}\n]+)/gi;
+  while ((m = familyRe.exec(allCSS)) !== null) {
+    var ff = m[1].split(',')[0].replace(/["']/g,'').trim();
+    if (ff && ff.length < 60 && fonts.families.indexOf(ff) === -1) fonts.families.push(ff);
+  }
+
+  fonts.families = fonts.families.slice(0, 8); // cap
+  return fonts;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// COLOR DETECTION
+// ════════════════════════════════════════════════════════════════════
+function detectColors(allCSS) {
+  var colors = { primary: [], background: [], text: [], border: [] };
+  // Extract hex colors
+  var hexRe = /#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
+  var all = [];
+  var m;
+  while ((m = hexRe.exec(allCSS)) !== null) all.push('#'+m[1]);
+  // Extract rgba/rgb
+  var rgbRe = /rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+[^)]*\)/gi;
+  while ((m = rgbRe.exec(allCSS)) !== null) all.push(m[0]);
+  // Deduplicate and take top 12
+  var seen = {};
+  all.forEach(function(c) { seen[c] = (seen[c]||0)+1; });
+  var sorted = Object.keys(seen).sort(function(a,b){ return seen[b]-seen[a]; });
+  colors.all = sorted.slice(0, 12);
+  return colors;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EXTRACT STYLESHEET URLS
+// ════════════════════════════════════════════════════════════════════
+function getStylesheetUrls(html, pageUrl) {
+  var urls = [], origin = new URL(pageUrl).origin;
+  var re = /<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    try {
+      var href = m[1];
+      if (href.startsWith('data:')) continue;
+      if (/fonts\.(googleapis|gstatic)\.com/.test(href)) continue;
+      var abs = href.startsWith('http') ? href : href.startsWith('//') ? 'https:'+href : origin+(href.startsWith('/')?'':'/')+href;
+      urls.push(abs);
+    } catch(e) {}
+  }
+  return urls.slice(0, 4);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// CSS VAR RESOLUTION
+// ════════════════════════════════════════════════════════════════════
+function resolveCSSVars(css, value) {
+  if (!value || value.indexOf('var(') === -1) return value;
+  var vm = {}, re = /(?::root|html)\s*\{([^}]+)\}/gi, m;
+  while ((m = re.exec(css)) !== null) {
+    var pairs = m[1].match(/--([\w-]+)\s*:\s*([^;]+)/g)||[];
+    pairs.forEach(function(p){var i=p.indexOf(':');vm[p.slice(0,i).trim()]=p.slice(i+1).trim();});
+  }
+  return value.replace(/var\(\s*(--[\w-]+)\s*(?:,[^)]+)?\)/g, function(_,v){return vm[v]||_;});
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EXTRACT CSS RULES FOR SELECTORS
+// ════════════════════════════════════════════════════════════════════
+function extractRulesFor(sels, css) {
+  var result = {};
+  sels.forEach(function(sel) {
+    var esc = sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    var re = new RegExp(esc+'\\s*\\{([^}]+)\\}','gi'), m;
+    while ((m = re.exec(css)) !== null) {
+      (m[1].match(/([a-z-]+)\s*:\s*([^;]+)/gi)||[]).forEach(function(p){
+        var i=p.indexOf(':');result[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim();
+      });
+    }
+  });
+  return result;
+}
+
+function parseVal(val) {
+  if (!val) return null;
+  val = String(val).trim();
+  if (val==='auto'||val==='none'||val==='0') return 0;
+  var px=val.match(/^([\d.]+)\s*px$/), rem=val.match(/^([\d.]+)\s*rem$/), em=val.match(/^([\d.]+)\s*em$/);
+  if (px) return parseFloat(px[1]);
+  if (rem) return Math.round(parseFloat(rem[1])*16);
+  if (em) return Math.round(parseFloat(em[1])*16);
+  return null;
+}
+
+function mode(arr) {
+  var f={},max=0,r=arr[0];
+  arr.forEach(function(v){f[v]=(f[v]||0)+1;if(f[v]>max){max=f[v];r=v;}});
+  return r;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// MAIN METRICS EXTRACTION (async — fetches external CSS)
+// ════════════════════════════════════════════════════════════════════
+async function extractAll(html, pageUrl, side) {
+  // Update loading status
+  setText(side+'LoadingText', 'Fetching external CSS...');
+  setText(side+'LoadingSub', 'Scanning stylesheets');
+
+  // Inline styles
+  var inlineCSS = [];
+  var styleRe = /<style[^>]*>([\s\S]*?)<\/style>/gi, m;
+  while ((m = styleRe.exec(html)) !== null) inlineCSS.push(m[1]);
+
+  // External CSS
+  var extUrls = getStylesheetUrls(html, pageUrl);
+  var extCSS = '';
+  if (extUrls.length > 0) {
+    var fetches = await Promise.allSettled(extUrls.map(function(u){return proxyFetch(u,8000);}));
+    fetches.forEach(function(r){ if(r.status==='fulfilled'&&r.value) extCSS+=r.value+'\n'; });
+  }
+  var allCSS = inlineCSS.join('\n')+'\n'+extCSS;
+  var resolve = function(v){return resolveCSSVars(allCSS,v);};
+
+  setText(side+'LoadingText', 'Extracting metrics...');
+
+  var metrics = {containerWidth:'—',bodyMargin:'—',verticalSpacing:'—',maxWidth:'—',bodyPadding:'—'};
+
+  // Body margin/padding
+  var bodyR = extractRulesFor(['body','html body'], allCSS);
+  var mL=parseVal(resolve(bodyR['margin-left']||bodyR['margin']));
+  var mR=parseVal(resolve(bodyR['margin-right']||bodyR['margin']));
+  if(mL!==null||mR!==null) metrics.bodyMargin=(mL||0)+'px / '+(mR||0)+'px';
+  var pL=parseVal(resolve(bodyR['padding-left']||bodyR['padding']));
+  var pR=parseVal(resolve(bodyR['padding-right']||bodyR['padding']));
+  if(pL!==null||pR!==null) metrics.bodyPadding=(pL||0)+'px / '+(pR||0)+'px';
+
+  // Container max-width — named selectors first
+  var cSels=['.container','.wrapper','.page-wrapper','.main-wrapper','.site-wrapper','.content','.inner','.layout','.page','main','#main','#content','#app','.container-fluid','.container-lg','.container-xl','.container-xxl','.site-content','.page-content','.app-container','.l-container'];
+  var foundMW=null;
+  for(var i=0;i<cSels.length;i++){
+    var r=extractRulesFor([cSels[i]],allCSS);
+    var mw=parseVal(resolve(r['max-width']));
+    if(mw&&mw>400&&mw<3000){foundMW={px:mw,raw:r['max-width'],sel:cSels[i]};break;}
+  }
+  // Brute-force all max-width values
+  if(!foundMW){
+    var mwRe=/max-width\s*:\s*([^;}\n\/]+)/gi, mwm, mwArr=[];
+    while((mwm=mwRe.exec(allCSS))!==null){var v=parseVal(resolveCSSVars(allCSS,mwm[1].trim()));if(v&&v>600&&v<2500)mwArr.push(v);}
+    if(mwArr.length>0){var mv=mode(mwArr);foundMW={px:mv,raw:mv+'px',sel:'inferred'};}
+  }
+  // Inline style attr scan
+  if(!foundMW){
+    var isRe=/style="[^"]*max-width\s*:\s*([\d.]+(?:px|rem|em))/gi, ism, iMWs=[];
+    while((ism=isRe.exec(html))!==null){var iv=parseVal(ism[1]);if(iv&&iv>400&&iv<2500)iMWs.push(iv);}
+    if(iMWs.length>0){var imv=mode(iMWs);foundMW={px:imv,raw:imv+'px',sel:'inline style'};}
+  }
+  // Framework class heuristics
+  if(!foundMW){
+    if(/<div[^>]+class="[^"]*\bcontainer\b[^"]*"/.test(html)) foundMW={px:1320,raw:'1320px',sel:'Bootstrap .container'};
+    else if(/class="[^"]*container-xl/.test(html)) foundMW={px:1280,raw:'1280px',sel:'Primer container-xl'};
+    else if(/class="[^"]*container-lg/.test(html)) foundMW={px:1012,raw:'1012px',sel:'Primer container-lg'};
+    else if(/MuiContainer-maxWidthXl/.test(html)) foundMW={px:1536,raw:'1536px',sel:'MUI maxWidthXl'};
+    else if(/MuiContainer-maxWidthLg/.test(html)) foundMW={px:1200,raw:'1200px',sel:'MUI maxWidthLg'};
+    else if(/chakra-container/.test(html)) foundMW={px:1200,raw:'1200px',sel:'Chakra container'};
+  }
+  // Tailwind
+  if(!foundMW){
+    var twMap={'max-w-xs':'320px','max-w-sm':'384px','max-w-md':'448px','max-w-lg':'512px','max-w-xl':'576px','max-w-2xl':'672px','max-w-3xl':'768px','max-w-4xl':'896px','max-w-5xl':'1024px','max-w-6xl':'1152px','max-w-7xl':'1280px','max-w-screen-sm':'640px','max-w-screen-md':'768px','max-w-screen-lg':'1024px','max-w-screen-xl':'1280px','max-w-screen-2xl':'1536px'};
+    var twKs=Object.keys(twMap);
+    for(var t=0;t<twKs.length;t++){if(html.indexOf(twKs[t])!==-1){foundMW={px:parseInt(twMap[twKs[t]]),raw:twMap[twKs[t]],sel:'Tailwind '+twKs[t]};break;}}
+  }
+  if(foundMW){metrics.maxWidth=foundMW.raw;metrics.containerWidth=foundMW.raw+' ('+foundMW.sel+')';}
+
+  // Vertical spacing
+  var spSels=['p','h1','h2','h3','section','article','li','.card','.item'];
+  var spacings=[];
+  spSels.forEach(function(s){
+    var sr=extractRulesFor([s],allCSS);
+    ['margin-bottom','margin-top','gap','row-gap'].forEach(function(prop){
+      var v=parseVal(resolve(sr[prop]));if(v&&v>4&&v<200)spacings.push(v);
+    });
+  });
+  if(spacings.length>0) metrics.verticalSpacing=mode(spacings)+'px';
+
+  // Detect fonts and colors
+  var fonts = detectFonts(html, allCSS);
+  var colors = detectColors(allCSS);
+
+  return { metrics: metrics, fonts: fonts, colors: colors, allCSS: allCSS };
+}
+
+// ════════════════════════════════════════════════════════════════════
+// RENDER PREVIEW — FIX: inject white background to prevent dark bleed
+// ════════════════════════════════════════════════════════════════════
+function buildPreviewHTML(rawHtml, pageUrl) {
+  var base = '<base href="'+new URL(pageUrl).origin+'/" target="_blank">';
+  // Force white background on html/body so our dark UI doesn't bleed through
+  var forcedStyle = '<style>html,body{background:#ffffff!important;}</style>';
+  // Strip scripts (prevents SPA from crashing) but keep CSS
+  var clean = rawHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+    .replace(/<iframe[^>]*src[^>]*>/gi,'<div style="display:none">')
+    .replace(/<\/iframe>/gi,'</div>');
+  if (/<head>/i.test(clean)) return clean.replace(/<head>/i,'<head>'+base+forcedStyle);
+  if (/<html/i.test(clean)) return clean.replace(/<html[^>]*>/i, function(m){return m;}).replace(/(<html[^>]*>)/i,'$1<head>'+base+forcedStyle+'</head>');
+  return base+forcedStyle+clean;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════════════════════
+function setText(id, val) { var el=document.getElementById(id); if(el) el.textContent=val; }
+function showEl(id, show) { var el=document.getElementById(id); if(el) el.style.display=show===false?'none':''; }
+
+function showState(side, which) {
+  ['Placeholder','Loading','Error'].forEach(function(s){
+    var el=document.getElementById(side+s);
+    if(el) el.style.display=(which===s.toLowerCase()?'flex':'none');
+  });
+  var frame=document.getElementById(side+'Frame');
+  if(frame) frame.style.display=(which==='frame'?'block':'none');
+}
+
+function setMetric(id, value, comparison) {
+  var el=document.getElementById(id);
+  if(!el) return;
+  el.textContent=value||'—';
+  el.className='mval '+(comparison==='match'?'good':comparison==='diff'?'bad':'neutral');
+}
+
+function setGlobalBadge(type) {
+  var el=document.getElementById('globalBadge');
+  el.className='badge badge-'+type;
+  el.textContent=type==='ready'?'Ready':type==='loading'?'Fetching…':'Error';
+}
+
+function setStatus(side, type, text) {
+  var dot=document.getElementById(side+'StatusDot');
+  var span=document.getElementById(side+'StatusText');
+  if(dot) dot.className='sdot'+(type==='ok'?' ok':type==='err'?' err':type==='loading'?' loading':'');
+  if(span) span.textContent=(side==='ref'?'Reference':'Comparison')+': '+text;
+}
+
+function renderFonts(side, fonts) {
+  var block=document.getElementById(side+'Fonts');
+  var rows=document.getElementById(side+'FontRows');
+  if(!fonts||fonts.families.length===0) { block.style.display='none'; return; }
+  block.style.display='block';
+  var html='';
+  if(fonts.bodyFont!=='—') html+='<div class="font-row"><span class="font-key">Body</span><span class="font-val">'+esc(fonts.bodyFont)+'</span></div>';
+  if(fonts.headingFont!=='—') html+='<div class="font-row"><span class="font-key">Headings</span><span class="font-val">'+esc(fonts.headingFont)+'</span></div>';
+  if(fonts.baseFontSize!=='—') html+='<div class="font-row"><span class="font-key">Base size</span><span class="font-val">'+esc(fonts.baseFontSize)+'</span></div>';
+  if(fonts.lineHeight!=='—') html+='<div class="font-row"><span class="font-key">Line height</span><span class="font-val">'+esc(fonts.lineHeight)+'</span></div>';
+  if(fonts.fontWeights.length>0) html+='<div class="font-row"><span class="font-key">Weights used</span><span class="font-val">'+esc(fonts.fontWeights.slice(0,6).join(', '))+'</span></div>';
+  if(fonts.families.length>0) html+='<div class="font-row"><span class="font-key">All families</span><span class="font-val" title="'+esc(fonts.families.join(', '))+'">'+esc(fonts.families.slice(0,3).join(', '))+(fonts.families.length>3?' +'+( fonts.families.length-3)+' more':'')+'</span></div>';
+  rows.innerHTML=html;
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ════════════════════════════════════════════════════════════════════
+// LOAD PAGE
+// ════════════════════════════════════════════════════════════════════
+async function loadPage(side) {
+  var input=document.getElementById(side+'Url');
+  var url=input.value.trim();
+  if(!url){alert('Please enter a URL');return;}
+  if(!/^https?:\/\//i.test(url)) url='https://'+url;
+  input.value=url;
+
+  showState(side,'loading');
+  setText(side+'LoadingText','Fetching HTML...');
+  setText(side+'LoadingSub','Trying proxy servers...');
+  setStatus(side,'loading','fetching…');
+  setGlobalBadge('loading');
+  setText(side+'PanelUrl', new URL(url).hostname);
+  state[side].url=url;
+  ['Width','Margin','Spacing','MaxWidth','Padding'].forEach(function(k){setMetric(side+k,'…',null);});
+  document.getElementById(side+'Fonts').style.display='none';
+
+  var html=await proxyFetch(url);
+  if(!html){
+    showState(side,'error');
+    setText(side+'ErrorTitle','Failed to fetch');
+    setText(side+'ErrorDesc','All proxies failed. The site may require authentication or block bots.');
+    setStatus(side,'err','fetch failed');
+    setGlobalBadge('error');
+    state[side].metrics=null;
+    updateVerdict();
+    return;
+  }
+
+  state[side].html=html;
+
+  // ── FIX: Render preview with forced white background ──
+  var previewHtml=buildPreviewHTML(html, url);
+  var frame=document.getElementById(side+'Frame');
+  frame.srcdoc=previewHtml;
+  showState(side,'frame');
+
+  // Show SPA notice if JS rendering required
+  var wrap=document.getElementById(side+'PreviewWrap');
+  var existing=wrap.querySelector('.spa-notice');
+  if(existing) existing.remove();
+  if(isSPA(html)){
+    var notice=document.createElement('div');
+    notice.className='spa-notice';
+    notice.textContent='⚡ JS-rendered SPA — preview is skeleton, CSS metrics still extracted';
+    wrap.appendChild(notice);
+  }
+
+  // Extract all metrics + fonts + colors
+  var result=await extractAll(html, url, side);
+  state[side].metrics=result.metrics;
+  state[side].fonts=result.fonts;
+  state[side].colors=result.colors;
+
+  setMetric(side+'Width',    result.metrics.containerWidth,  null);
+  setMetric(side+'Margin',   result.metrics.bodyMargin,      null);
+  setMetric(side+'Spacing',  result.metrics.verticalSpacing, null);
+  setMetric(side+'MaxWidth', result.metrics.maxWidth,        null);
+  setMetric(side+'Padding',  result.metrics.bodyPadding,     null);
+  renderFonts(side, result.fonts);
+
+  setStatus(side,'ok','measured');
+  setGlobalBadge('ready');
+  updateVerdict();
+  document.getElementById('tc-compare').textContent=
+    (state.ref.metrics&&state.comp.metrics)?'2/2':'1/2';
+}
+
+// ════════════════════════════════════════════════════════════════════
+// VERDICT
+// ════════════════════════════════════════════════════════════════════
+function updateVerdict() {
+  var rm=state.ref.metrics, cm=state.comp.metrics;
+  var scoreEl=document.getElementById('verdictScore');
+  var chipsEl=document.getElementById('verdictChips');
+  var detailsEl=document.getElementById('verdictDetails');
+  chipsEl.innerHTML=''; detailsEl.textContent='';
+
+  if(!rm||!cm){
+    scoreEl.textContent='Load both pages to compare';
+    scoreEl.className='verdict-score';
+    return;
+  }
+  var KEYS=[
+    {key:'containerWidth',id:'Width',label:'Width'},
+    {key:'bodyMargin',id:'Margin',label:'Margin'},
+    {key:'verticalSpacing',id:'Spacing',label:'Spacing'},
+    {key:'maxWidth',id:'MaxWidth',label:'Max-W'},
+    {key:'bodyPadding',id:'Padding',label:'Padding'},
+  ];
+
+  // Font comparison
+  var rf=state.ref.fonts, cf=state.comp.fonts;
+  var fontMatch = rf&&cf&&rf.bodyFont!=='—'&&cf.bodyFont!=='—'&&rf.bodyFont===cf.bodyFont;
+
+  var matches=0, compared=0, diffs=[];
+  KEYS.forEach(function(item){
+    var rv=rm[item.key], cv=cm[item.key];
+    var both=rv!=='—'&&cv!=='—';
+    var isM=both&&rv===cv;
+    if(isM) matches++;
+    if(both){ compared++;
+      setMetric('ref'+item.id,rv,isM?'match':'diff');
+      setMetric('comp'+item.id,cv,isM?'match':'diff');
+      var chip=document.createElement('span');
+      chip.className='chip '+(isM?'chip-match':'chip-diff');
+      chip.textContent=(isM?'✓ ':'✕ ')+item.label;
+      chipsEl.appendChild(chip);
+      if(!isM) diffs.push(item.label+': '+rv+' → '+cv);
+    } else {
+      setMetric('ref'+item.id,rv,null);
+      setMetric('comp'+item.id,cv,null);
+      var chip2=document.createElement('span');
+      chip2.className='chip chip-na';
+      chip2.textContent='? '+item.label;
+      chipsEl.appendChild(chip2);
+    }
+  });
+
+  // Font chip
+  if(rf&&cf&&rf.bodyFont!=='—'&&cf.bodyFont!=='—'){
+    compared++;
+    if(fontMatch) matches++;
+    var fchip=document.createElement('span');
+    fchip.className='chip '+(fontMatch?'chip-match':'chip-diff');
+    fchip.textContent=(fontMatch?'✓ ':'✕ ')+'Font';
+    chipsEl.appendChild(fchip);
+    if(!fontMatch) diffs.push('Font: '+rf.bodyFont+' → '+cf.bodyFont);
+  }
+
+  if(compared===0){
+    scoreEl.textContent='No CSS metrics detected on either page';
+    scoreEl.className='verdict-score score-fail';
+    detailsEl.textContent='Pages may use JS-only styling or blocked CSS.';
+    return;
+  }
+  var pct=Math.round((matches/compared)*100);
+  scoreEl.textContent=pct+'% Consistent — '+matches+'/'+compared+' metrics match';
+  scoreEl.className='verdict-score '+(pct===100?'score-perfect':pct>=60?'score-partial':'score-fail');
+  detailsEl.textContent=diffs.join(' · ');
+  document.getElementById('tc-compare').textContent=pct+'%';
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FULL QA AUDIT
+// ════════════════════════════════════════════════════════════════════
+var auditData=[];
+
+function runFullAudit() {
+  var rm=state.ref.metrics, cm=state.comp.metrics;
+  var results=document.getElementById('auditResults');
+
+  if(!rm||!cm){
+    results.innerHTML='<div class="audit-empty">⚠️ Load both pages in the Side-by-Side tab first.</div>';
+    return;
+  }
+
+  auditData=[];
+  var groups={
+    'Layout & Spacing': [],
+    'Typography': [],
+    'Colors': [],
+    'Structure': []
+  };
+
+  // Layout checks
+  function check(group, metric, ref, cmp, tolerance) {
+    var rv=String(ref||'—'), cv=String(cmp||'—');
+    var both=rv!=='—'&&cv!=='—';
+    var pass=false;
+    if(both){
+      if(tolerance){
+        var rn=parseFloat(rv), cn=parseFloat(cv);
+        pass=!isNaN(rn)&&!isNaN(cn)&&Math.abs(rn-cn)<=tolerance;
+      } else {
+        pass=rv===cv;
+      }
+    }
+    var item={metric:metric,ref:rv,cmp:cv,both:both,pass:pass};
+    groups[group].push(item);
+    auditData.push({group:group,metric:metric,ref:rv,cmp:cv,pass:both?(pass?'PASS':'FAIL'):'N/A'});
+  }
+
+  check('Layout & Spacing','Container width',rm.containerWidth,cm.containerWidth);
+  check('Layout & Spacing','Max width',rm.maxWidth,cm.maxWidth);
+  check('Layout & Spacing','Body margin (L/R)',rm.bodyMargin,cm.bodyMargin);
+  check('Layout & Spacing','Body padding (L/R)',rm.bodyPadding,cm.bodyPadding);
+  check('Layout & Spacing','Vertical spacing rhythm',rm.verticalSpacing,cm.verticalSpacing,4);
+
+  // Typography
+  var rf=state.ref.fonts||{}, cf=state.comp.fonts||{};
+  check('Typography','Body font family',rf.bodyFont,cf.bodyFont);
+  check('Typography','Heading font family',rf.headingFont,cf.headingFont);
+  check('Typography','Base font size',rf.baseFontSize,cf.baseFontSize);
+  check('Typography','Line height',rf.lineHeight,cf.lineHeight);
+  check('Typography','Font weights used',rf.fontWeights?(rf.fontWeights.slice().sort().join(',')):'—', cf.fontWeights?(cf.fontWeights.slice().sort().join(',')):'—');
+  check('Typography','Font families detected',rf.families?(rf.families.length+' families'):'—', cf.families?(cf.families.length+' families'):'—');
+
+  // Colors
+  var rc=state.ref.colors||{}, cc=state.comp.colors||{};
+  check('Colors','Primary color count',rc.all?(rc.all.length+' colors'):'—', cc.all?(cc.all.length+' colors'):'—');
+  check('Colors','Most used color',rc.all&&rc.all[0]?rc.all[0]:'—', cc.all&&cc.all[0]?cc.all[0]:'—');
+  check('Colors','2nd color',rc.all&&rc.all[1]?rc.all[1]:'—', cc.all&&cc.all[1]?cc.all[1]:'—');
+  check('Colors','3rd color',rc.all&&rc.all[2]?rc.all[2]:'—', cc.all&&cc.all[2]?cc.all[2]:'—');
+
+  // Structure
+  check('Structure','Ref URL hostname',state.ref.url?new URL(state.ref.url).hostname:'—', state.comp.url?new URL(state.comp.url).hostname:'—');
+  check('Structure','Is same domain',(state.ref.url&&state.comp.url&&new URL(state.ref.url).hostname===new URL(state.comp.url).hostname)?'YES':'NO', (state.ref.url&&state.comp.url&&new URL(state.ref.url).hostname===new URL(state.comp.url).hostname)?'YES':'NO');
+
+  // Render
+  var totalPass=0, totalFail=0, totalNA=0;
+  auditData.forEach(function(d){if(d.pass==='PASS')totalPass++;else if(d.pass==='FAIL')totalFail++;else totalNA++;});
+  var totalCompared=totalPass+totalFail;
+  var pct=totalCompared>0?Math.round((totalPass/totalCompared)*100):0;
+
+  var html='<div class="audit-summary">';
+  html+='<div><div class="audit-score-big '+(pct===100?'score-perfect':pct>=70?'score-partial':'score-fail')+'">'+pct+'%</div><div class="audit-score-label">consistency score</div></div>';
+  html+='<div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:'+pct+'%;background:'+(pct===100?'var(--good)':pct>=70?'var(--warn)':'var(--bad)')+'"></div></div>';
+  html+='<div class="audit-stats">';
+  html+='<div class="astat"><div class="astat-num" style="color:var(--good)">'+totalPass+'</div><div class="astat-lbl">Pass</div></div>';
+  html+='<div class="astat"><div class="astat-num" style="color:var(--bad)">'+totalFail+'</div><div class="astat-lbl">Fail</div></div>';
+  html+='<div class="astat"><div class="astat-num" style="color:var(--text3)">'+totalNA+'</div><div class="astat-lbl">N/A</div></div>';
+  html+='</div></div>';
+
+  Object.keys(groups).forEach(function(groupName){
+    var items=groups[groupName];
+    var gPass=items.filter(function(x){return x.both&&x.pass;}).length;
+    var gFail=items.filter(function(x){return x.both&&!x.pass;}).length;
+    html+='<div class="audit-group">';
+    html+='<div class="audit-group-title">'+groupName+' <span class="acount">'+gPass+'/'+items.length+' pass</span></div>';
+    items.forEach(function(item){
+      var status=!item.both?'N/A':item.pass?'PASS':'FAIL';
+      var statusClass=!item.both?'audit-skip':item.pass?'audit-pass':'audit-fail';
+      html+='<div class="audit-item">';
+      html+='<div class="audit-metric">'+esc(item.metric)+'</div>';
+      // Color swatches for color rows
+      var refDisp=item.ref, cmpDisp=item.cmp;
+      if(item.ref&&item.ref.startsWith('#')) refDisp='<span class="color-swatch" style="background:'+item.ref+'"></span>'+item.ref;
+      if(item.cmp&&item.cmp.startsWith('#')) cmpDisp='<span class="color-swatch" style="background:'+item.cmp+'"></span>'+item.cmp;
+      html+='<div class="audit-values"><span class="audit-ref">'+refDisp+'</span><span class="audit-arrow">→</span><span class="audit-cmp">'+cmpDisp+'</span></div>';
+      html+='<div class="audit-status '+statusClass+'">'+status+'</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+
+  results.innerHTML=html;
+  document.getElementById('tc-audit').textContent=pct+'%';
+  switchTab('audit');
+}
+
+function exportAudit() {
+  if(!auditData.length){alert('Run the audit first.');return;}
+  var csv='Group,Metric,Reference,Comparison,Result\n';
+  auditData.forEach(function(d){
+    csv+='"'+d.group+'","'+d.metric+'","'+d.ref+'","'+d.cmp+'","'+d.pass+'"\n';
+  });
+  var blob=new Blob([csv],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ui-audit-'+Date.now()+'.csv';
+  a.click();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// FIGMA INTEGRATION
+// ════════════════════════════════════════════════════════════════════
+function extractFigmaFileId(urlOrId) {
+  // Handle full Figma URLs: https://www.figma.com/file/ABC123/...
+  var m = urlOrId.match(/figma\.com\/(?:file|design)\/([A-Za-z0-9]+)/);
+  return m ? m[1] : urlOrId.trim();
+}
+
+async function loadFigma() {
+  var rawUrl=document.getElementById('figmaUrl').value.trim();
+  var token=document.getElementById('figmaToken').value.trim();
+  var frameName=document.getElementById('figmaFrame').value.trim();
+
+  if(!rawUrl||!token){alert('Please enter both Figma file URL and access token.');return;}
+
+  var fileId=extractFigmaFileId(rawUrl);
+  if(!fileId){alert('Could not extract Figma file ID from URL.');return;}
+
+  var panel=document.getElementById('figmaTokensPanel');
+  panel.className='figma-results show';
+  panel.innerHTML='<div style="color:var(--text2);font-size:.74rem">⏳ Calling Figma API...</div>';
+
+  try {
+    // Call Figma REST API directly (requires CORS — Figma allows it with token)
+    var apiUrl='https://api.figma.com/v1/files/'+fileId+'?depth=2';
+    var res=await fetch(apiUrl,{headers:{'X-Figma-Token':token}});
+    if(!res.ok){
+      var err=await res.json().catch(function(){return{};});
+      panel.innerHTML='<div style="color:var(--bad)">❌ Figma API error '+res.status+': '+(err.message||'Check your token and file ID.')+'</div>';
+      return;
+    }
+    var data=await res.json();
+    state.figma.tokens=parseFigmaTokens(data, frameName);
+    state.figma.fileId=fileId;
+    renderFigmaTokens(state.figma.tokens, panel, data.name);
+    runFigmaMatch();
+    document.getElementById('tc-figma').textContent='✓';
+  } catch(e) {
+    panel.innerHTML='<div style="color:var(--bad)">❌ Network error: '+esc(e.message)+'<br><small style="color:var(--text3)">Figma API supports CORS with a valid token. Check token permissions.</small></div>';
+  }
+}
+
+function parseFigmaTokens(data, frameName) {
+  var tokens={colors:[],fonts:[],spacing:[],radii:[],sizes:[],name:data.name};
+  var colorSet={}, fontSet={}, spacingSet={}, radiiSet={};
+
+  function walkNode(node) {
+    if(!node) return;
+    // Colors from fills
+    if(node.fills) node.fills.forEach(function(f){
+      if(f.type==='SOLID'&&f.color){
+        var c=rgbToHex(f.color.r,f.color.g,f.color.b);
+        colorSet[c]=(colorSet[c]||0)+1;
+      }
+    });
+    // Typography
+    if(node.style){
+      var s=node.style;
+      if(s.fontFamily) fontSet[s.fontFamily+' '+s.fontWeight+' '+s.fontSize+'px']=true;
+      if(s.fontSize) spacingSet['font:'+Math.round(s.fontSize)+'px']=true;
+      if(s.lineHeightPx) spacingSet['lh:'+Math.round(s.lineHeightPx)+'px']=true;
+    }
+    // Spacing from padding
+    if(node.paddingLeft||node.paddingTop){
+      if(node.paddingLeft) spacingSet['pl:'+node.paddingLeft+'px']=true;
+      if(node.paddingTop) spacingSet['pt:'+node.paddingTop+'px']=true;
+    }
+    // Corner radius
+    if(node.cornerRadius) radiiSet[node.cornerRadius+'px']=true;
+    // Size
+    if(node.absoluteBoundingBox){
+      var b=node.absoluteBoundingBox;
+      if(node.name&&b.width) spacingSet['w:'+Math.round(b.width)+'px@'+node.name.slice(0,20)]=true;
+    }
+    // Recurse
+    if(node.children) node.children.forEach(walkNode);
+  }
+
+  // Find target frame if specified
+  if(data.document&&data.document.children){
+    data.document.children.forEach(function(page){
+      if(page.children) page.children.forEach(function(frame){
+        if(!frameName || frame.name.toLowerCase().indexOf(frameName.toLowerCase())!==-1){
+          walkNode(frame);
+        }
+      });
+    });
+  }
+
+  // Sort colors by frequency
+  tokens.colors=Object.keys(colorSet).sort(function(a,b){return colorSet[b]-colorSet[a];}).slice(0,12);
+  tokens.fonts=Object.keys(fontSet).slice(0,8);
+  tokens.spacing=Object.keys(spacingSet).slice(0,12);
+  tokens.radii=Object.keys(radiiSet).slice(0,6);
+  return tokens;
+}
+
+function rgbToHex(r,g,b){
+  function c(x){var h=Math.round(x*255).toString(16);return h.length===1?'0'+h:h;}
+  return '#'+c(r)+c(g)+c(b);
+}
+
+function renderFigmaTokens(tokens, panel, fileName) {
+  var html='<div style="margin-bottom:8px;font-size:.74rem;font-weight:500;color:var(--text)">📁 '+esc(fileName)+'</div>';
+
+  if(tokens.colors.length>0){
+    html+='<div style="margin-bottom:6px"><div style="font-size:.63rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Colors ('+tokens.colors.length+')</div>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:4px">';
+    tokens.colors.forEach(function(c){
+      html+='<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:2px 7px;font-family:var(--mono);font-size:.63rem">';
+      html+='<span style="width:10px;height:10px;background:'+esc(c)+';border-radius:2px;border:1px solid rgba(255,255,255,.1);flex-shrink:0"></span>'+esc(c)+'</span>';
+    });
+    html+='</div></div>';
+  }
+  if(tokens.fonts.length>0){
+    html+='<div style="margin-bottom:6px"><div style="font-size:.63rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Typography</div>';
+    tokens.fonts.forEach(function(f){html+='<span class="figma-token">'+esc(f)+'</span>';});
+    html+='</div>';
+  }
+  if(tokens.spacing.length>0){
+    html+='<div><div style="font-size:.63rem;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Spacing / Sizes</div>';
+    tokens.spacing.slice(0,8).forEach(function(s){html+='<span class="figma-token">'+esc(s)+'</span>';});
+    html+='</div>';
+  }
+  panel.innerHTML=html;
+}
+
+function runFigmaMatch() {
+  var panel=document.getElementById('figmaMatchPanel');
+  var tokens=state.figma.tokens;
+  var rm=state.ref.metrics, rf=state.ref.fonts, rc=state.ref.colors;
+
+  if(!tokens||!rm){
+    panel.innerHTML='<div style="text-align:center;padding:20px;color:var(--text3);font-size:.74rem">Load a reference page and Figma tokens to compare.</div>';
+    return;
+  }
+
+  var rows=[];
+  var pass=0, fail=0;
+
+  function matchRow(label, figmaVal, liveVal, isColor) {
+    var both=figmaVal&&figmaVal!=='—'&&liveVal&&liveVal!=='—';
+    var isMatch=both&&figmaVal.toLowerCase()===liveVal.toLowerCase();
+    if(both){if(isMatch)pass++;else fail++;}
+    var refDisp=figmaVal||'—', liveDisp=liveVal||'—';
+    if(isColor&&figmaVal&&figmaVal.startsWith('#')){refDisp='<span class="color-swatch" style="background:'+figmaVal+'"></span>'+figmaVal;}
+    if(isColor&&liveVal&&liveVal.startsWith('#')){liveDisp='<span class="color-swatch" style="background:'+liveVal+'"></span>'+liveVal;}
+    rows.push('<tr><td class="audit-metric">'+esc(label)+'</td><td>'+refDisp+'</td><td>'+liveDisp+'</td><td class="'+(both?(isMatch?'match-pass':'match-fail'):'match-na')+'">'+(both?(isMatch?'✓':'✗'):'—')+'</td></tr>');
+  }
+
+  // Font matching
+  if(tokens.fonts.length>0){
+    var figmaFirstFont=tokens.fonts[0].split(' ')[0];
+    matchRow('Body font family',figmaFirstFont,rf?rf.bodyFont:'—',false);
+  }
+  // Color matching
+  if(tokens.colors.length>0&&rc&&rc.all){
+    matchRow('Primary color',tokens.colors[0],rc.all[0],true);
+    if(tokens.colors.length>1) matchRow('Secondary color',tokens.colors[1],rc.all[1],true);
+  }
+  // Spacing — look for matching px values
+  if(tokens.spacing.length>0&&rm.verticalSpacing!=='—'){
+    var figmaSpacing=tokens.spacing.find(function(s){return s.indexOf('pt:')===0||s.indexOf('pl:')===0;});
+    if(figmaSpacing) matchRow('Spacing token',figmaSpacing.split(':')[1],rm.verticalSpacing,false);
+  }
+
+  var total=pass+fail;
+  var pct2=total>0?Math.round((pass/total)*100):0;
+
+  var html='<div class="audit-summary" style="margin-bottom:12px">';
+  html+='<div><div class="audit-score-big '+(pct2===100?'score-perfect':pct2>=60?'score-partial':'score-fail')+'">'+pct2+'%</div><div class="audit-score-label">Figma match</div></div>';
+  html+='<div style="font-size:.74rem;color:var(--text2);margin-left:auto">'+pass+' match · '+fail+' differ</div></div>';
+  html+='<table class="match-table"><thead><tr><th>Property</th><th style="color:var(--accent)">Figma Design</th><th style="color:var(--accent2)">Live CSS</th><th>Result</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  panel.innerHTML=html;
+
+  var bar=document.getElementById('figmaProgressBar');
+  var fill=document.getElementById('figmaProgressFill');
+  bar.style.display='block';
+  fill.style.width=pct2+'%';
+  document.getElementById('tc-figma').textContent=pct2+'%';
+}
+
+function loadFigmaDemo() {
+  // Simulate Figma tokens with a realistic demo
+  state.figma.tokens={
+    name:'Demo Design System',
+    colors:['#1a56db','#ffffff','#111827','#6b7280','#f3f4f6','#ef4444','#10b981'],
+    fonts:['Inter 400 16px','Inter 600 24px','Inter 700 32px','Inter 300 14px'],
+    spacing:['pt:24px','pl:32px','pt:16px','pl:16px','pt:8px','font:16px','lh:24px','w:1280px@Container'],
+    radii:['8px','4px','12px']
+  };
+  var panel=document.getElementById('figmaTokensPanel');
+  panel.className='figma-results show';
+  renderFigmaTokens(state.figma.tokens, panel, 'Demo Design System (sample)');
+  runFigmaMatch();
+  document.getElementById('tc-figma').textContent='Demo';
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DEMO + RESET
+// ════════════════════════════════════════════════════════════════════
+function loadDemo() {
+  document.getElementById('refUrl').value='https://stripe.com';
+  document.getElementById('compUrl').value='https://vercel.com';
+  loadPage('ref');
+  setTimeout(function(){loadPage('comp');},1200);
+}
+
+function resetAll() { location.reload(); }
+
+// ── Enter key ──
+['refUrl','compUrl'].forEach(function(id,i){
+  document.getElementById(id).addEventListener('keydown',function(e){
+    if(e.key==='Enter') loadPage(i===0?'ref':'comp');
+  });
+});
+</script>
+</body>
+</html>
